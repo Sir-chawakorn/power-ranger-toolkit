@@ -1,107 +1,55 @@
-# 🐛 Auto Debug Skill
-
 ---
 name: auto-debug
-description: Automatically detect bugs from terminal output and suggest/apply fixes without manual intervention
+description: "Automatically detect errors from terminal output, identify root causes via pattern matching, and apply fixes iteratively. Use when a build or compile fails, tests produce errors, runtime exceptions appear, linting reports issues, or dependency resolution breaks."
 ---
 
-## 🎯 Purpose
+# Auto Debug
 
-ตรวจจับ errors จาก terminal output อัตโนมัติ และแนะนำหรือแก้ไขปัญหาทันที ลดเวลา debug ลงอย่างมาก
+Parses terminal error output, matches against known error patterns, generates targeted fixes, and re-runs to verify — up to 5 attempts with alternative strategies.
 
-## 📋 When to Use
+## Debug Workflow
 
-- เมื่อ terminal แสดง error messages
-- เมื่อ build/compile fail
-- เมื่อ tests fail
-- เมื่อ runtime errors occur
-- เมื่อ linting errors เกิดขึ้น
+1. **Parse error** — extract error type, file location, line number, and message from terminal output
+2. **Identify cause** — match against error pattern database (see below)
+3. **Generate fix** — create a targeted solution based on the error type and context
+4. **Apply and verify** — apply the fix, re-run the failing command
+5. **Iterate or complete** — if still failing, try an alternative fix (max 5 attempts)
 
-## 🔧 Capabilities
+## Error Pattern Database
 
-### 1. Error Detection
-| Error Type | Detection Pattern |
-|------------|-------------------|
-| TypeScript | `TS\d+:`, `Type error:` |
-| ESLint | `error:`, `warning:` |
-| Runtime | `Error:`, `Exception:` |
-| Build | `ENOENT`, `Cannot find module` |
-| Test | `FAIL`, `Expected.*but received` |
+### TypeScript Errors
 
-### 2. Common Error Fixes
+| Pattern | Cause | Fix |
+|---------|-------|-----|
+| `TS2322: Type 'X' is not assignable to type 'Y'` | Type mismatch | Change variable type or cast value |
+| `TS2339: Property does not exist on type` | Missing property | Add to interface or use optional chaining (`?.`) |
+| `TS7006: Parameter implicitly has 'any' type` | Missing type annotation | Add explicit type annotation |
 
-#### TypeScript Errors
-```typescript
-// TS2322: Type 'string' is not assignable to type 'number'
-// Fix: Change variable type or value
+### Module / Import Errors
 
-// TS2339: Property does not exist
-// Fix: Add property to interface or use optional chaining
+| Pattern | Cause | Fix |
+|---------|-------|-----|
+| `Cannot find module 'xyz'` | Missing dependency | `npm install xyz` or check import path |
+| `Module not found: Can't resolve './component'` | Wrong path | Verify file exists, check extension and case |
+| `ERESOLVE unable to resolve dependency tree` | Version conflict | Update conflicting package or use `--legacy-peer-deps` |
 
-// TS7006: Parameter implicitly has 'any' type
-// Fix: Add explicit type annotation
-```
+### Runtime Errors
 
-#### Module Errors
-```bash
-# Cannot find module 'xyz'
-# Fix 1: npm install xyz
-# Fix 2: Check import path spelling
-# Fix 3: Add to tsconfig paths
+| Pattern | Cause | Fix |
+|---------|-------|-----|
+| `TypeError: Cannot read property 'x' of undefined` | Null reference | Add null check or optional chaining |
+| `ReferenceError: variable is not defined` | Undeclared variable | Declare variable or check scope |
+| `SyntaxError: Unexpected token` | Malformed syntax | Check for missing brackets, quotes, or JSON format |
 
-# Module not found: Can't resolve './component'
-# Fix: Check file exists, check extension, check case sensitivity
-```
+### Build / System Errors
 
-#### Runtime Errors
-```javascript
-// TypeError: Cannot read property 'x' of undefined
-// Fix: Add null check or optional chaining
+| Pattern | Cause | Fix |
+|---------|-------|-----|
+| `ENOENT` | File not found | Verify path, create missing file |
+| `EACCES` | Permission denied | Check file permissions |
+| `EADDRINUSE` | Port already in use | Kill blocking process or change port |
 
-// ReferenceError: variable is not defined
-// Fix: Declare variable or check scope
-
-// SyntaxError: Unexpected token
-// Fix: Check JSON format, missing brackets
-```
-
-## 📝 Auto-Debug Process
-
-```
-┌─────────────────┐
-│  Error Occurs   │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Parse Error Msg │ ← Extract error type, location, message
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Identify Cause  │ ← Match patterns, analyze context
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Generate Fix    │ ← Create solution based on error type
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Apply & Verify  │ ← Apply fix, re-run to verify
-└────────┬────────┘
-         │
-         ▼
-   Fixed? ────No────▶ Try alternative fix
-         │
-        Yes
-         │
-         ▼
-      Done! ✅
-```
-
-## 🔄 Auto-Fix Loop
+## Auto-Fix Loop
 
 ```python
 MAX_ATTEMPTS = 5
@@ -112,57 +60,19 @@ while error_exists and attempt < MAX_ATTEMPTS:
     fix = generate_fix(error)
     apply_fix(fix)
     result = run_command_again()
-    
+
     if result.success:
-        log_solution(error, fix)  # Save for future
+        log_solution(error, fix)
         break
     else:
         attempt += 1
         try_alternative_fix()
 ```
 
-## 📚 Error Pattern Database
+## Verification Checklist
 
-### Build Errors
-| Pattern | Cause | Auto-Fix |
-|---------|-------|----------|
-| `ENOENT` | File not found | Check path, create file |
-| `EACCES` | Permission denied | Check permissions |
-| `EADDRINUSE` | Port in use | Kill process or change port |
-
-### Dependency Errors
-| Pattern | Cause | Auto-Fix |
-|---------|-------|----------|
-| `peer dep` | Version mismatch | Update package |
-| `ERESOLVE` | Conflict | Use --legacy-peer-deps |
-| `not found` | Missing package | npm install |
-
-### Syntax Errors
-| Pattern | Cause | Auto-Fix |
-|---------|-------|----------|
-| `Unexpected token` | Typo, missing bracket | Add missing syntax |
-| `Unterminated string` | Missing quote | Add closing quote |
-| `Invalid JSON` | Malformed JSON | Fix JSON syntax |
-
-## ✅ Self-Check
-
-- [ ] Error correctly identified
-- [ ] Root cause understood
-- [ ] Fix is safe (won't break other code)
-- [ ] Fix verified by re-running
+- [ ] Error type correctly identified
+- [ ] Root cause understood (not just symptom)
+- [ ] Fix is safe — does not break other code
+- [ ] Fix verified by re-running the failing command
 - [ ] Solution logged for future reference
-
-## 📢 Announcement Format
-
-```
-[🐛 Auto-Debug] Detected: {error type}
-[🐛 Auto-Debug] Cause: {root cause}
-[🐛 Auto-Debug] Fixing: {applying fix}
-[🐛 Auto-Debug] ✅ Fixed: {summary}
-```
-
-## 🔗 Related Skills
-
-- `debugging` - Manual debugging
-- `error-recovery` - Graceful error handling
-- `testing` - Prevent errors with tests

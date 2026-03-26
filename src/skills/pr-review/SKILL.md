@@ -1,227 +1,92 @@
-# 🔍 PR Review Skill
-
 ---
 name: pr-review
-description: Automatically review Pull Requests for code quality, bugs, security issues, and best practices
+description: "Review pull requests across five dimensions — code quality, correctness, security, performance, and test coverage — then produce a structured summary with blocking issues, suggestions, and an overall assessment. Use when reviewing PRs before merge, assisting human reviewers with automated checks, enforcing coding standards on incoming changes, catching security vulnerabilities in diffs, or verifying test coverage for new code."
 ---
 
-## 🎯 Purpose
+# PR Review
 
-Review Pull Requests อัตโนมัติ ตรวจสอบ code quality, potential bugs, security issues, และ best practices
+Reviews pull request diffs across five dimensions and produces a structured summary with categorized findings (blocking, should-fix, nice-to-have).
 
-## 📋 When to Use
+## Review Dimensions
 
-- Review PRs ก่อน merge
-- Assist human reviewers
-- Enforce coding standards
-- Catch common issues
-- Improve code quality
+### Code Quality
 
-## 🔧 Review Dimensions
+| Check | What to look for |
+|-------|-----------------|
+| Readability | Clear variable names, small functions, logical structure |
+| Complexity | Cyclomatic complexity, deeply nested conditions |
+| Duplication | Copy-paste code that should be extracted |
+| Naming | Descriptive names that match domain language |
 
-### 1. Code Quality
-| Check | Description |
-|-------|-------------|
-| Readability | Code easy to understand |
-| Complexity | Functions not too complex |
-| Duplication | No copy-paste code |
-| Naming | Variables/functions named well |
-| Comments | Complex logic documented |
+### Correctness
 
-### 2. Correctness
-| Check | Description |
-|-------|-------------|
-| Logic errors | Conditions correct |
-| Edge cases | Null checks, empty arrays |
-| Error handling | Try-catch where needed |
-| Type safety | No `any`, proper types |
-| Async handling | Await, error boundaries |
+| Check | What to look for |
+|-------|-----------------|
+| Logic errors | Off-by-one, wrong conditions, missing branches |
+| Edge cases | Null/undefined inputs, empty arrays, boundary values |
+| Error handling | Missing try-catch, unhandled promise rejections |
+| Type safety | Use of `any`, incorrect type assertions |
+| Async handling | Missing `await`, race conditions, error boundaries |
 
-### 3. Security
-| Check | Description |
-|-------|-------------|
-| Input validation | User input sanitized |
-| SQL injection | Parameterized queries |
-| XSS | Output encoded |
-| Secrets | No hardcoded credentials |
-| CORS | Properly configured |
+### Security
 
-### 4. Performance
-| Check | Description |
-|-------|-------------|
-| N+1 queries | Batch database calls |
-| Memoization | Avoid re-computation |
-| Bundle size | No large dependencies |
-| Rendering | Minimize re-renders |
+| Check | What to look for |
+|-------|-----------------|
+| Input validation | Unsanitized user input reaching business logic |
+| SQL injection | String interpolation in queries instead of parameters |
+| XSS | Unescaped output rendered in HTML |
+| Secrets | Hardcoded credentials, API keys, tokens |
 
-### 5. Testing
-| Check | Description |
-|-------|-------------|
-| Test coverage | New code tested |
-| Edge cases | Tests cover edge cases |
-| Mocking | External deps mocked |
+### Performance
 
-## 📝 Review Process
+| Check | What to look for |
+|-------|-----------------|
+| N+1 queries | Database calls inside loops instead of batched |
+| Memoization | Expensive computations repeated on every render |
+| Bundle size | Large new dependencies where smaller alternatives exist |
 
-```
-1. UNDERSTAND context
-   - Read PR description
-   - Check linked issues
-   - Understand the goal
+### Test Coverage
 
-2. ANALYZE changes
-   - File by file review
-   - Check diff context
-   - Identify patterns
+| Check | What to look for |
+|-------|-----------------|
+| New code tested | Tests exist for added functionality |
+| Edge cases covered | Tests for null, empty, and boundary inputs |
+| Mocking | External dependencies properly mocked |
 
-3. CHECK each dimension
-   - Quality
-   - Correctness
-   - Security
-   - Performance
-   - Testing
+## Review Workflow
 
-4. PROVIDE feedback
-   - Clear comments
-   - Suggest improvements
-   - Explain WHY
-   - Offer alternatives
+1. **Understand context** — read PR description and linked issues to understand the goal
+2. **Analyze changes** — review diff file by file, note patterns
+3. **Check each dimension** — systematically evaluate quality, correctness, security, performance, testing
+4. **Write comments** — provide clear feedback with explanations and suggested fixes
+5. **Produce summary** — categorize findings as blocking, should-fix, or nice-to-have
 
-5. SUMMARIZE
-   - Overall assessment
-   - Blocking issues
-   - Nice-to-haves
-```
-
-## 📋 Review Comment Templates
-
-### Bug Found
-```markdown
-🐛 **Potential Bug**
-
-This code will throw an error when `user` is null:
-```js
-const name = user.name; // Error if user is null
-```
-
-**Suggestion:**
-```js
-const name = user?.name ?? 'Unknown';
-```
-```
-
-### Security Issue
-```markdown
-🔐 **Security Concern**
-
-User input is used directly in the query without sanitization:
-```js
-const result = db.query(`SELECT * FROM users WHERE id = ${userId}`);
-```
-
-**Suggestion:** Use parameterized queries:
-```js
-const result = db.query('SELECT * FROM users WHERE id = ?', [userId]);
-```
-```
-
-### Performance Issue
-```markdown
-⚡ **Performance Improvement**
-
-This component re-renders on every parent update:
-```jsx
-const result = heavyCalculation(data);
-```
-
-**Suggestion:** Use memoization:
-```jsx
-const result = useMemo(() => heavyCalculation(data), [data]);
-```
-```
-
-### Style Suggestion
-```markdown
-💡 **Suggestion**
-
-Consider extracting this logic to a custom hook for reusability:
-```jsx
-const [data, setData] = useState(null);
-const [loading, setLoading] = useState(true);
-useEffect(() => { ... }, []);
-```
-
-Could become:
-```jsx
-const { data, loading } = useDataFetch(url);
-```
-```
-
-## 📊 Review Summary Template
+## Review Summary Template
 
 ```markdown
-## 📋 PR Review Summary
+## PR Review Summary
 
-### Overview
-- **Files changed**: 12
-- **Lines added**: 234
-- **Lines removed**: 56
+**Files changed**: {count} | **Lines added**: {count} | **Lines removed**: {count}
 
-### Assessment: ✅ Approve with suggestions
+### Assessment: {Approve / Request changes / Approve with suggestions}
 
-### 🔴 Blocking Issues
-None
+### Blocking Issues
+{Numbered list or "None"}
 
-### 🟡 Should Fix
-1. Add null check in `UserCard.tsx` (line 45)
-2. Remove console.log in `api.ts` (line 23)
+### Should Fix
+{Numbered list of important but non-blocking issues}
 
-### 🟢 Suggestions (Nice-to-have)
-1. Consider extracting validation to separate function
-2. Add loading skeleton for better UX
-
-### 💬 Comments
-Great implementation overall! The new auth flow is well-structured.
-Just a few minor issues to address before merging.
+### Suggestions (Nice-to-have)
+{Numbered list of optional improvements}
 ```
 
-## 🔧 Automated Checks
+## Review Checklist
 
-```yaml
-# .github/workflows/pr-review.yml
-name: PR Review
-on: [pull_request]
-
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run linter
-        run: npm run lint
-      - name: Run type check
-        run: npm run type-check
-      - name: Run tests
-        run: npm test
-      - name: Check bundle size
-        run: npm run analyze
-```
-
-## ✅ Review Checklist
-
-- [ ] PR description is clear
-- [ ] Changes match the description
-- [ ] No obvious bugs
-- [ ] Error handling present
-- [ ] No security vulnerabilities
-- [ ] No performance issues
-- [ ] Tests added/updated
-- [ ] Documentation updated
-- [ ] No console.logs or debug code
-- [ ] Types are correct
-
-## 🔗 Related Skills
-
-- `code-review` - General code review
-- `security-audit` - Security analysis
-- `testing` - Test coverage
+- [ ] PR description is clear and matches the changes
+- [ ] No logic errors or unhandled edge cases
+- [ ] Error handling present for failure paths
+- [ ] No security vulnerabilities (injection, XSS, hardcoded secrets)
+- [ ] No obvious performance regressions
+- [ ] Tests added or updated for new behavior
+- [ ] No debug code (console.log, debugger statements)
+- [ ] Types are correct and specific (no unnecessary `any`)
