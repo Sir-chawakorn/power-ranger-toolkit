@@ -1,211 +1,85 @@
-# 📖 Code Explanation Skill
-
 ---
 name: code-explanation
-description: Explain complex code in simple terms, document logic, and help developers understand unfamiliar codebases
+description: "Explain complex code at multiple levels of detail — high-level summary, step-by-step walkthrough, or line-by-line annotation — with visual aids and real-world analogies. Use when encountering unfamiliar or complex code, onboarding onto a new codebase, reviewing code written by others, documenting legacy systems, or teaching team members how a module works."
 ---
 
-## 🎯 Purpose
+# Code Explanation
 
-อธิบาย code ที่ซับซ้อนให้เข้าใจง่าย ช่วยให้ developers เรียนรู้และเข้าใจ codebases ที่ไม่คุ้นเคย
+Produces structured explanations at three levels of detail, with visual aids (flowcharts, data-flow diagrams) and real-world analogies to make complex logic accessible.
 
-## 📋 When to Use
-
-- เจอ code ที่ซับซ้อนเข้าใจยาก
-- ต้องการเรียนรู้จาก codebase
-- Review code ที่คนอื่นเขียน
-- Document legacy code
-- Onboard team members ใหม่
-
-## 🔧 Explanation Levels
+## Explanation Levels
 
 ### Level 1: High-Level Overview
-```
-"ฟังก์ชันนี้ทำหน้าที่ดึงข้อมูลผู้ใช้จาก API 
-แล้ว cache ไว้เพื่อใช้ครั้งต่อไปโดยไม่ต้อง fetch ใหม่"
-```
 
-### Level 2: Step-by-Step
-```
-1. รับ userId เป็น parameter
-2. เช็คว่ามี cached data หรือยัง
-3. ถ้ามี → return cached data
-4. ถ้าไม่มี → fetch จาก API
-5. เก็บผลลัพธ์ใน cache
-6. return data
-```
+One or two sentences describing what the code does and why it exists:
 
-### Level 3: Line-by-Line
+> "This async function fetches user data from the API and caches it locally so subsequent calls return instantly without a network round-trip."
+
+### Level 2: Step-by-Step Walkthrough
+
+Numbered steps describing the logic flow:
+
+1. Accept `userId` as input parameter
+2. Check the local cache for existing data
+3. If cached → return immediately (fast path)
+4. If not cached → fetch from the API
+5. Store the result in cache for next time
+6. Return the data
+
+### Level 3: Line-by-Line Annotation
+
 ```javascript
-// ฟังก์ชัน async สำหรับดึงข้อมูล user
 async function getUser(userId: string) {
-  // ลองหาใน cache ก่อน
-  const cached = cache.get(userId);
-  
-  // ถ้าเจอใน cache ก็ return เลย (เร็วกว่า)
-  if (cached) return cached;
-  
-  // ถ้าไม่เจอต้อง fetch จาก API
-  const user = await api.fetchUser(userId);
-  
-  // เก็บลง cache เพื่อใช้ครั้งหน้า
-  cache.set(userId, user);
-  
+  const cached = cache.get(userId);     // Check cache first (O(1) lookup)
+  if (cached) return cached;            // Fast path: skip network call
+
+  const user = await api.fetchUser(userId); // Slow path: API round-trip
+  cache.set(userId, user);              // Populate cache for next call
+
   return user;
 }
 ```
 
-## 📝 Explanation Template
+## Explanation Workflow
+
+1. **Identify scope** — determine what code to explain (function, module, or system)
+2. **Choose level** — pick the appropriate depth for the audience
+3. **Trace data flow** — follow inputs through transformations to outputs
+4. **Note side effects** — API calls, state mutations, file writes
+5. **Add visual aids** — flowcharts or data-flow diagrams for complex paths
+6. **Verify accuracy** — confirm the explanation matches actual behavior
+
+## Explanation Template
 
 ```markdown
-## 📖 Code Explanation
-
 ### Summary
-{what the code does in 1-2 sentences}
+{What the code does in 1-2 sentences}
 
 ### Purpose
-{why this code exists, what problem it solves}
+{Why this code exists, what problem it solves}
 
 ### How It Works
-1. {step 1}
-2. {step 2}
-3. {step 3}
+1. {Step 1}
+2. {Step 2}
+3. {Step 3}
 
 ### Key Concepts
-- **{concept 1}**: {explanation}
-- **{concept 2}**: {explanation}
+- **{Concept 1}**: {Explanation}
+- **{Concept 2}**: {Explanation}
 
-### Input/Output
-- **Input**: {what it receives}
-- **Output**: {what it returns}
+### Input / Output
+- **Input**: {What it receives}
+- **Output**: {What it returns}
 
 ### Side Effects
-- {any side effects like API calls, state changes}
-
-### Related Code
-- {links to related files/functions}
+- {API calls, state changes, file writes}
 ```
 
-## 🔍 Explanation Patterns
+## Quality Checklist
 
-### Algorithm Explanation
-```markdown
-## Bubble Sort Algorithm
-
-**What it does**: เรียงลำดับ array จากน้อยไปมาก
-
-**How it works**:
-1. เริ่มจากตัวแรกของ array
-2. เปรียบเทียบกับตัวถัดไป
-3. ถ้าตัวแรกมากกว่า → สลับที่
-4. ทำซ้ำจนถึงตัวสุดท้าย (1 รอบ)
-5. ทำซ้ำทั้งหมด n รอบ
-
-**Time Complexity**: O(n²)
-**Space Complexity**: O(1)
-
-**Visual**:
-[5, 3, 8, 1] → [3, 5, 1, 8] → [3, 1, 5, 8] → [1, 3, 5, 8]
-```
-
-### Design Pattern Explanation
-```markdown
-## Observer Pattern
-
-**What it does**: ให้ objects หลายตัว "subscribe" เพื่อรับ notification 
-เมื่อมีการเปลี่ยนแปลง
-
-**Real-world analogy**: เหมือน YouTube subscription
-- Channel = Subject
-- Subscribers = Observers
-- เมื่อมีวิดีโอใหม่ → แจ้ง subscribers ทุกคน
-
-**Components**:
-- Subject: เก็บ list ของ observers, notify ทุกครั้งที่มีการเปลี่ยนแปลง
-- Observer: รอรับ notification และทำงานตาม
-
-**Use cases**: Event systems, State management, Real-time updates
-```
-
-### API Endpoint Explanation
-```markdown
-## POST /api/users
-
-**Purpose**: สร้าง user ใหม่ในระบบ
-
-**Request**:
-- Method: POST
-- Headers: `Content-Type: application/json`
-- Body: `{ name: string, email: string, password: string }`
-
-**Response**:
-- 201: User created successfully
-- 400: Validation error
-- 409: Email already exists
-
-**Flow**:
-1. Validate input
-2. Hash password
-3. Save to database
-4. Return user (without password)
-```
-
-## 📊 Visual Aids
-
-### Flowchart
-```
-┌─────────┐
-│  Start  │
-└────┬────┘
-     │
-     ▼
-┌─────────┐    Yes   ┌─────────┐
-│ Cached? │─────────▶│ Return  │
-└────┬────┘          │ Cache   │
-     │ No            └─────────┘
-     ▼
-┌─────────┐
-│  Fetch  │
-│  API    │
-└────┬────┘
-     │
-     ▼
-┌─────────┐
-│  Cache  │
-│  Store  │
-└────┬────┘
-     │
-     ▼
-┌─────────┐
-│ Return  │
-└─────────┘
-```
-
-### Data Flow
-```
-User Input
-    │
-    ▼
-┌───────────┐     ┌──────────┐     ┌─────────┐
-│ Component │────▶│  Store   │────▶│   API   │
-└───────────┘     └──────────┘     └─────────┘
-    ▲                   │
-    │                   │
-    └───────────────────┘
-         (state update)
-```
-
-## ✅ Good Explanation Checklist
-
-- [ ] ใช้ภาษาง่ายๆ ไม่ซับซ้อน
-- [ ] มี analogy/ตัวอย่างในชีวิตจริง
-- [ ] มี visual aids (diagrams, flowcharts)
-- [ ] อธิบาย WHY ไม่ใช่แค่ WHAT
-- [ ] เหมาะกับ level ของคนอ่าน
-- [ ] มีตัวอย่าง input/output
-
-## 🔗 Related Skills
-
-- `documentation` - Write full docs
-- `codebase-understanding` - Understand projects
-- `code-review` - Review and explain changes
+- [ ] Uses plain language appropriate for the audience
+- [ ] Includes a real-world analogy where helpful
+- [ ] Provides visual aids for complex control flow
+- [ ] Explains **why**, not just **what**
+- [ ] Includes input/output examples
+- [ ] Covers edge cases and error paths
